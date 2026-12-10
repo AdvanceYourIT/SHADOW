@@ -2,7 +2,7 @@
 
 **Publisher:** Advance Your IT
 **Product:** SHADOW (browser extension for Microsoft Edge, Google Chrome and Mozilla Firefox)
-**Last updated:** November 1, 2026
+**Last updated:** December 10, 2026
 **Contact:** shadow@advanceyourit.nl
 
 ## 1. Overview
@@ -18,7 +18,7 @@ Depending on which SHADOW features are enabled, the extension may access:
 - **NinjaOne data**: scripts, policies, custom fields, devices, organizations, technician roles/permissions, activity logs, and related configuration data, retrieved via NinjaOne's own web-app session/API using the credentials of the logged-in NinjaOne technician. SHADOW never handles or stores the user's NinjaOne login credentials — it relies on the existing, already-authenticated browser session.
 - **Repository access tokens**: a GitHub Personal Access Token, an Azure DevOps Personal Access Token, a Bitbucket access token, and/or a separate GitHub token for importing from a private repository, only if the user configures those integrations in the SHADOW popup.
 - **Repository contents**: script, policy, and report files read from or written to the GitHub, Azure DevOps, or Bitbucket repository the user configures, for backup, compare, and sync features.
-- **Locally generated content**: user-configured settings (e.g., repository configuration, backup options, RBAC allowlist), UI state, and cached report/backup data produced from the sources above.
+- **Locally generated content**: user-configured settings (e.g., repository configuration, backup options, RBAC allowlist), UI state, and a short backup progress log. SHADOW does not keep a copy of NinjaOne scripts, policies, custom field values or report results in browser storage; reports and comparisons exist only in the memory of the open tab.
 
 SHADOW does not access browsing history, other websites, or any data outside of the configured NinjaOne domains and the GitHub, Azure DevOps, and Bitbucket repositories the user explicitly connects.
 
@@ -33,7 +33,9 @@ SHADOW does not use this data for advertising, profiling, or any purpose other t
 
 ## 4. How Information Is Stored
 
-- Repository tokens, settings, and cached report/backup data are stored **locally in the browser** (`chrome.storage`), scoped to the user's own browser profile and NinjaOne tenant.
+- Repository tokens (encrypted), settings, UI preferences and the log of the last backup run (progress lines only, at most 300) are stored **locally in the browser** (`chrome.storage`), scoped to the user's own browser profile.
+- A few non-sensitive items (backup timestamps of the last 7 days, backup status flags and the saved rule set of the Remote confirmation audit) are kept in `localStorage` of the NinjaOne site, because that part of SHADOW runs inside the NinjaOne page. They contain no tokens, script content or customer data.
+- NinjaOne data is not cached. Files are written to disk only when the user explicitly exports or downloads something.
 - No data is transmitted to, or stored on, servers owned or operated by Advance Your IT.
 - Data flows directly between the user's browser, the NinjaOne domains the user is logged into, and the GitHub, Azure DevOps, or Bitbucket repository the user has configured.
 
@@ -60,7 +62,7 @@ SHADOW's use and transfer of user data adheres to the [Chrome Web Store User Dat
 
 ## 7. Data Retention and Deletion
 
-- Locally stored tokens, settings, and cached data persist only within the user's browser profile until the user clears them or uninstalls the extension.
+- Locally stored tokens, settings, and the backup log persist only within the user's browser profile until the user clears them or uninstalls the extension.
 - Uninstalling SHADOW removes all locally stored extension data from the browser.
 - Because SHADOW does not store data on external servers, there is no separate deletion request process — clearing browser storage or uninstalling the extension is sufficient.
 
@@ -68,6 +70,8 @@ SHADOW's use and transfer of user data adheres to the [Chrome Web Store User Dat
 
 - Tokens are stored using the browser extension storage APIs and are not exposed to web pages outside the extension's own context.
 - Tokens are stored encrypted (AES-GCM) and are only decrypted inside the extension's background service worker; they are never exposed to the NinjaOne page.
+- The encryption key is stored in the same extension storage as the encrypted tokens. This keeps tokens out of the page and out of casual reading of the storage, but it does not protect against someone with full access to the browser profile. Use a fine-grained token limited to the backup repository.
+- Detailed answers for security reviewers are in [Security and Privacy FAQ](https://shadow.advanceyourit.nl/security.html).
 - All communication with NinjaOne, GitHub, Azure DevOps, and Bitbucket occurs over HTTPS.
 
 ## 9. Children's Privacy
