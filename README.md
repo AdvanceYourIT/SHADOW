@@ -351,6 +351,19 @@ backups or comparisons, and stored separately from the GitHub tab's token.
 
 ---
 
+## Security and privacy FAQ for SOC teams
+
+SHADOW is often reviewed by a security team before it is approved. In short:
+
+- **No data goes to the publisher or to third parties.** There is no analytics, telemetry or advertising code and no server operated by Advance Your IT. Traffic goes only to the NinjaOne instance you are logged in to and, if you configure it, one backup repository (GitHub, Azure DevOps or Bitbucket Cloud).
+- **NinjaOne data is not cached in the browser.** Only settings, encrypted repository tokens and a short backup progress log are stored locally. Files are written to disk only when you explicitly export or download something, for example a local backup.
+- **No remote code.** All JavaScript ships inside the extension package.
+- **SHADOW never deletes anything in NinjaOne** and does not request access to all websites, history or cookies.
+
+The full answers, including a permissions table, storage details, how tokens are protected and how to verify this yourself, are in the [Security and Privacy FAQ](https://shadow.advanceyourit.nl/security.html) and in the [Privacy Policy](PRIVACY.md).
+
+---
+
 ## Security
 
 - GitHub tokens, the Azure DevOps PAT, and the Bitbucket access token are AES-GCM encrypted in the extension's local storage rather than kept as plaintext, each under its own storage key, and are only ever decrypted inside the background service worker — the NinjaOne page, its own scripts, and SHADOW's page-side modules never see the token value itself. (As with any browser extension, this protects against casual inspection, not against something that already has the same level of access as the extension itself — there's no OS keychain available to extensions to go further than that.)
