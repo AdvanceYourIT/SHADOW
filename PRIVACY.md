@@ -2,7 +2,7 @@
 
 **Publisher:** Advance Your IT
 **Product:** SHADOW (browser extension for Microsoft Edge, Google Chrome and Mozilla Firefox)
-**Last updated:** December 10, 2026
+**Last updated:** December 14, 2026
 **Contact:** shadow@advanceyourit.nl
 
 ## 1. Overview
@@ -15,7 +15,7 @@ SHADOW is designed to operate entirely within the user's own NinjaOne tenant and
 
 Depending on which SHADOW features are enabled, the extension may access:
 
-- **NinjaOne data**: scripts, policies, custom fields, devices, organizations, technician roles/permissions, activity logs, and related configuration data, retrieved via NinjaOne's own web-app session/API using the credentials of the logged-in NinjaOne technician. SHADOW never handles or stores the user's NinjaOne login credentials — it relies on the existing, already-authenticated browser session.
+- **NinjaOne data**: scripts, policies, custom fields, devices, organizations, technician roles/permissions, activity logs, the installed software inventory and the software patch catalog, and related configuration data, retrieved via NinjaOne's own web-app session/API using the credentials of the logged-in NinjaOne technician. SHADOW never handles or stores the user's NinjaOne login credentials — it relies on the existing, already-authenticated browser session.
 - **Repository access tokens**: a GitHub Personal Access Token, an Azure DevOps Personal Access Token, a Bitbucket access token, and/or a separate GitHub token for importing from a private repository, only if the user configures those integrations in the SHADOW popup.
 - **Repository contents**: script, policy, and report files read from or written to the GitHub, Azure DevOps, or Bitbucket repository the user configures, for backup, compare, and sync features.
 - **Locally generated content**: user-configured settings (e.g., repository configuration, backup options, RBAC allowlist), UI state, and a short backup progress log. SHADOW does not keep a copy of NinjaOne scripts, policies, custom field values or report results in browser storage; reports and comparisons exist only in the memory of the open tab.
