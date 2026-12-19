@@ -267,10 +267,10 @@ Gitea runs alongside the other repositories, not instead of them. Skip this sect
 1. Click your avatar (top right) and choose **Settings** → **Applications**.
 2. Under **Manage Access Tokens**, enter a **Token Name** (e.g., `SHADOW Extension`).
 3. Choose the repository access that includes your backup repository (**All (public, private, and limited)** if the repository is private).
-4. Under **Select permissions** set **repository** to **Read and Write** and **user** to **Read**. Leave every other category on **No Access**.
+4. Under **Select permissions** set **repository** to **Read and Write**, and **user** to **Read** (optional: it lets Test Connection show who the token belongs to). Leave every other category on **No Access**.
 5. Click **Generate Token** and copy it securely (you won't see it again).
 
-> **The `user` permission is needed for Test Connection.** SHADOW first asks Gitea who the token belongs to (`/user`) and then checks the repository. A token with only the `repository` permission can write backups but fails the test with "The token is missing a scope (403)".
+> **The `user: Read` permission is optional.** With it, Test Connection can say who the token belongs to ("Connected as ..."). Without it, SHADOW still checks the repository and reports that it is found and writable; only a missing `repository` permission is reported as "The token is missing a scope (403)".
 >
 > **A Gitea token can't be limited to one repository.** It carries the access of the user it belongs to. To keep it narrow, create a separate Gitea user (for example `shadow-bot`), give it access to the backup repository only (**Settings** → **Collaborators**, or a team in the organization), and create the token under that user.
 
@@ -364,7 +364,7 @@ A self-hosted Gitea server, for example on your own network. SHADOW reads and wr
 | Control | Purpose |
 | --- | --- |
 | **Server address** | For example `https://gitea.example.com`, or `http://gitea.local:3000` on a local network. Saving or testing asks the browser for permission to reach **this server only** (an optional host permission); if you revoke it later, SHADOW says so and asks again on the next save. Use HTTPS for any server that is not on a local network. |
-| **Personal access token** | Stored encrypted with AES-GCM, the same way the other tokens are, and only sent to the server address above. A password field with a Show/Hide button. Create it in Gitea under **Settings ▸ Applications** with **repository: Read and Write** and **user: Read** (see step 2 of the Gitea setup above). |
+| **Personal access token** | Stored encrypted with AES-GCM, the same way the other tokens are, and only sent to the server address above. A password field with a Show/Hide button. Create it in Gitea under **Settings ▸ Applications** with **repository: Read and Write**, and **user: Read** if you want Test Connection to show who the token belongs to (see step 2 of the Gitea setup above). |
 | **Owner** / **Repository** | The account or organization and the repository name (letters, digits, dot, dash and underscore). |
 | **Branch** | Defaults to `main`. The branch has to exist (an initialised repository). |
 | **Path prefix (optional)** | A folder in the repository, for example `shadow`. Backups and the files read back for import live below it. |
