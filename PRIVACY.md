@@ -2,7 +2,7 @@
 
 **Publisher:** Advance Your IT
 **Product:** SHADOW (browser extension for Microsoft Edge, Google Chrome and Mozilla Firefox)
-**Last updated:** December 14, 2026
+**Last updated:** December 19, 2026
 **Contact:** shadow@advanceyourit.nl
 
 ## 1. Overview
@@ -16,18 +16,18 @@ SHADOW is designed to operate entirely within the user's own NinjaOne tenant and
 Depending on which SHADOW features are enabled, the extension may access:
 
 - **NinjaOne data**: scripts, policies, custom fields, devices, organizations, technician roles/permissions, activity logs, the installed software inventory and the software patch catalog, and related configuration data, retrieved via NinjaOne's own web-app session/API using the credentials of the logged-in NinjaOne technician. SHADOW never handles or stores the user's NinjaOne login credentials — it relies on the existing, already-authenticated browser session.
-- **Repository access tokens**: a GitHub Personal Access Token, an Azure DevOps Personal Access Token, a Bitbucket access token, and/or a separate GitHub token for importing from a private repository, only if the user configures those integrations in the SHADOW popup.
-- **Repository contents**: script, policy, and report files read from or written to the GitHub, Azure DevOps, or Bitbucket repository the user configures, for backup, compare, and sync features.
+- **Repository access tokens**: a GitHub Personal Access Token, an Azure DevOps Personal Access Token, a Bitbucket access token, a Gitea personal access token, and/or a separate GitHub token for importing from a private repository, only if the user configures those integrations in the SHADOW popup.
+- **Repository contents**: script, policy, and report files read from or written to the GitHub, Azure DevOps, Bitbucket, or Gitea repository the user configures, for backup, compare, and sync features.
 - **Locally generated content**: user-configured settings (e.g., repository configuration, backup options, RBAC allowlist), UI state, and a short backup progress log. SHADOW does not keep a copy of NinjaOne scripts, policies, custom field values or report results in browser storage; reports and comparisons exist only in the memory of the open tab.
 
-SHADOW does not access browsing history, other websites, or any data outside of the configured NinjaOne domains and the GitHub, Azure DevOps, and Bitbucket repositories the user explicitly connects.
+SHADOW does not access browsing history, other websites, or any data outside of the configured NinjaOne domains and the GitHub, Azure DevOps, Bitbucket, and Gitea repositories the user explicitly connects.
 
 ## 3. How Information Is Used
 
 All data accessed by SHADOW is used exclusively to power the feature the user actively invokes, such as:
 
 - Displaying reports and overlays inside the NinjaOne console (e.g., policy override audits, asset reports, technician permissions reports).
-- Performing actions the user explicitly triggers, such as backing up or syncing scripts, policies, and custom fields between NinjaOne and the user's GitHub, Azure DevOps, or Bitbucket repository, or comparing NinjaOne configuration against a repository copy.
+- Performing actions the user explicitly triggers, such as backing up or syncing scripts, policies, and custom fields between NinjaOne and the user's GitHub, Azure DevOps, Bitbucket, or Gitea repository, or comparing NinjaOne configuration against a repository copy.
 
 SHADOW does not use this data for advertising, profiling, or any purpose other than the administrative workflow the user runs.
 
@@ -37,7 +37,7 @@ SHADOW does not use this data for advertising, profiling, or any purpose other t
 - A few non-sensitive items (backup timestamps of the last 7 days, backup status flags and the saved rule set of the Remote confirmation audit) are kept in `localStorage` of the NinjaOne site, because that part of SHADOW runs inside the NinjaOne page. They contain no tokens, script content or customer data.
 - NinjaOne data is not cached. Files are written to disk only when the user explicitly exports or downloads something.
 - No data is transmitted to, or stored on, servers owned or operated by Advance Your IT.
-- Data flows directly between the user's browser, the NinjaOne domains the user is logged into, and the GitHub, Azure DevOps, or Bitbucket repository the user has configured.
+- Data flows directly between the user's browser, the NinjaOne domains the user is logged into, and the GitHub, Azure DevOps, Bitbucket, or Gitea repository the user has configured.
 
 ## 5. Third-Party Services
 
@@ -49,8 +49,9 @@ SHADOW communicates with the following hosts, only as required by the feature in
 | GitHub API (`api.github.com`, `raw.githubusercontent.com`) | Backup, compare, and sync of scripts/policies/custom fields | Repository contents, GitHub Personal Access Token |
 | Azure DevOps (`dev.azure.com`, `*.visualstudio.com`) | Backup, compare, and sync of scripts/policies (alternative to GitHub) | Repository contents, Azure DevOps Personal Access Token |
 | Bitbucket Cloud (`api.bitbucket.org`) | Backup of scripts/policies/custom fields (alternative to GitHub) | Repository contents, Bitbucket access token |
+| Gitea server at the address the user enters (for example on their own network) | Backup, compare and sync of scripts/policies/custom fields (alternative to GitHub) | Repository contents, Gitea personal access token |
 
-Each of these services has its own privacy policy governing how it handles data once received. SHADOW acts only as a client connecting the user's browser to services the user already has accounts with, and only one backup destination (GitHub, Azure DevOps, or Bitbucket) is active at a time, as selected by the user.
+Each of these services has its own privacy policy governing how it handles data once received. SHADOW acts only as a client connecting the user's browser to services the user already has accounts with, and only one backup destination (GitHub, Azure DevOps, Bitbucket, or Gitea) is active at a time, as selected by the user.
 
 SHADOW does not load or execute any remote code: all extension logic ships inside the extension package, and no `<script>` tag, module, or `eval()` call references externally hosted JavaScript or WebAssembly.
 
@@ -72,7 +73,7 @@ SHADOW's use and transfer of user data adheres to the [Chrome Web Store User Dat
 - Tokens are stored encrypted (AES-GCM) and are only decrypted inside the extension's background service worker; they are never exposed to the NinjaOne page.
 - The encryption key is stored in the same extension storage as the encrypted tokens. This keeps tokens out of the page and out of casual reading of the storage, but it does not protect against someone with full access to the browser profile. Use a fine-grained token limited to the backup repository.
 - Detailed answers for security reviewers are in [Security and Privacy FAQ](https://shadow.advanceyourit.nl/security.html).
-- All communication with NinjaOne, GitHub, Azure DevOps, and Bitbucket occurs over HTTPS.
+- All communication with NinjaOne, GitHub, Azure DevOps, and Bitbucket occurs over HTTPS. A Gitea server is contacted at the address the user enters; HTTPS is recommended, and plain HTTP is accepted so that a server on a local network can be used. SHADOW asks the browser for permission to reach that one server when the user saves or tests the settings, and never contacts another address with the Gitea token.
 
 ## 9. Children's Privacy
 

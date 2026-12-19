@@ -18,14 +18,12 @@ Or visit me in Discord! [https://discord.gg/nY2WUKWn6P](https://discord.gg/nY2WU
 
 ---
 
-## **Version 1.2.4 released!**
+## **Version 1.2.5 released!**
 
-- **Fixed: in the compare screens (GitHub, Azure DevOps and Bitbucket) the View Diff window could become wider than the screen, so the right column was cut off.** The two columns now always share the width and long lines scroll inside their own pane.
-- **Changed: scripts you import yourself (Import Scripts from JSON, Import from GitHub, Azure DevOps and Bitbucket, and the compare screens) are completed the way NinjaOne's own editor does it.** A missing technical name of a script variable is generated (Execution Policy becomes executionPolicy), missing keys are filled in and default values are written as text. NinjaOne refused a script variable without a technical name before.
-- **Changed: the import pre-check warns about more things NinjaOne's editor does not accept or cannot save again: an unknown variable type, a duplicate or empty variable name, a dropdown without choices or with a duplicate choice, a mandatory checkbox, a default value that does not fit its type (INTEGER, DECIMAL, IPADDRESS), a variable name over 200 or a description over 500 characters, and a script without name, code, language, architecture or operating system.** They are warnings only, you can still continue. When NinjaOne refuses a script, its own reason is shown instead of only status 400.
-- **Changed: a new .sh script gets one operating system, as in NinjaOne's own editor and library: Linux by default, or Mac through a menu in Bulk Script Upload and in the GitHub, Azure DevOps and Bitbucket import windows.** It used to get both. A script created from the compare screen gets Linux.
-- **Fixed: updating an existing script from a plain script file (restoring from the repository, or applying a compare) replaced its operating systems and architecture with values derived from the file extension.** An existing script now keeps the operating systems and architecture it has in NinjaOne, unless its language changes.
-
+- **New: Gitea as a backup repository.** You can now back up to a self-hosted Gitea server, next to GitHub, Azure DevOps and Bitbucket. On the Backup tab you enter the server address, token, owner, repository, branch and an optional path prefix, and Test Connection tells an invalid token, a missing scope, a missing repository and an unreachable server apart. SHADOW asks the browser for access to that one server only, when you save or test, and tells you when that access has been withdrawn. Backup Now, Auto backup and the Template Library export write the files in a few commits (Gitea 1.20 and later; an older server gets one request per file) and skip files that did not change. The token is encrypted like the other tokens and is only sent to your server.
+- **New: Compare with Gitea and Compare Policies with Gitea.** While Gitea is the backup destination they work like the Bitbucket versions: the statuses identical, different, only in NinjaOne and only in Gitea, a diff, Push Selected to Gitea and, for scripts, Apply Selected to NinjaOne. The repository is read as one archive download instead of one request per file, and when Gitea cannot be read the screen says so instead of listing every script as only in NinjaOne.
+- **Changed: the popup has one Backup tab for GitHub, Azure DevOps, Bitbucket and Gitea.** Choose the repository type and its fields appear; tick "Use this repository for Backup Now and Auto backup" to make it the backup destination. This replaces the three separate repository tabs and the destination choice on the Options tab. Every repository keeps its own settings, so Compare and Import keep working with all of them.
+- **Fixed: updating an existing script from a plain script file (restoring from the repository, or applying a compare) always set its Run as to System.** The script now keeps its own Run as, unless its language changes.
 ---
 
 ## Features
@@ -34,12 +32,13 @@ Or visit me in Discord! [https://discord.gg/nY2WUKWn6P](https://discord.gg/nY2WU
 - **Download Scripts / Download Scripts (JSON)** – Export your entire NinjaOne script library as either PowerShell packages or raw JSON archives with SHA-validated payloads for compliance, cold storage, or tenant migrations.
 - **Import Scripts from JSON** – Queue any number of SHADOW exports for re-import, preserve source category mappings that exist in your NinjaOne, and only assign the SHADOW category when category data is missing or the category id does not exist here, while skipping unsupported languages and respecting backup guardrails. Before anything is created, a **pre-check** lists scripts that already exist by name (skipped, never overwritten), files that are not valid JSON, category ids that do not exist in your NinjaOne, and scripts NinjaOne will probably refuse or cannot save again in its editor (more than 20 variables, a variable name with a character NinjaOne does not allow, an unknown variable type, duplicate or empty variable names, a dropdown without choices, a mandatory checkbox, a default that does not fit its type, a name over 200 or a description over 500 characters, or a missing name, code, language, architecture or operating system). Script variables are completed the way NinjaOne's editor does (missing technical names, keys and text defaults); you can still cancel. A rejected script now shows NinjaOne's own reason, with the real sizes of its variables, instead of only "status 400".
 - **Compare with GitHub** – Launch a full-screen diff overlay that progressively loads your entire library (no file-count cap), highlights status buckets, filters results, previews inline diffs, and queues uploads per detected language/extension. JSON uploads now mirror **Backup Now** outputs, preserving script variables/parameters so GitHub exports stay identical to local backups. Selected scripts can be uploaded to GitHub, or applied from GitHub back into NinjaOne.
-- **Compare with Azure DevOps** – The same full-screen diff overlay, filters, and per-script upload queue as Compare with GitHub — including applying selected changes back into NinjaOne — but against the Azure DevOps repository configured on the popup's **Azure DevOps** tab, an independent, additional sync target, not a replacement for GitHub. The repository is read one file at a time (paced to stay within Azure DevOps' limits), so a large repository takes a few minutes (the screen shows how many files it found and how far it is); a read that fails, even after trying again, stops the comparison with an error instead of showing every script as missing. The folder setting may have a leading slash or other capitals, and **Push Selected** updates the file a script was matched with, also in a subfolder; a new script gets the same file name as on the GitHub side.
+- **Compare with Azure DevOps** – The same full-screen diff overlay, filters, and per-script upload queue as Compare with GitHub — including applying selected changes back into NinjaOne — but against the Azure DevOps repository configured on the popup's **Backup** tab, an independent, additional sync target, not a replacement for GitHub. The repository is read one file at a time (paced to stay within Azure DevOps' limits), so a large repository takes a few minutes (the screen shows how many files it found and how far it is); a read that fails, even after trying again, stops the comparison with an error instead of showing every script as missing. The folder setting may have a leading slash or other capitals, and **Push Selected** updates the file a script was matched with, also in a subfolder; a new script gets the same file name as on the GitHub side.
 - **Import from GitHub** – Browse the connected repository directly inside NinjaOne, multi-select PS1/SH/BAT/JS/VBS/CMD/JSON assets, choose a destination category (or preserve source categories), and import them in bulk with progress feedback and auto-refresh. A new `.sh` script gets one operating system (Linux by default, Mac by choice); an existing script keeps its operating systems and architecture when it is updated from a file.
 - **Script Usage** – Open a single overlay that combines the former Used Scripts and Unused Scripts views, revealing where each script runs across policies, scheduled tasks, and system tray configurations, and flagging scripts that are not referenced anywhere so you can retire them safely. Each tab has its own live name/ID filter, and long reference lists collapse behind expandable summaries to keep large libraries readable. An optional **Include device-level overrides** toggle additionally scans every device's effective policy for automations added or changed directly on the device (one API call per device, with progress feedback), so scripts used only through device-level policy overrides are no longer reported as unused.
 - **Script Search** – Search any text across every script's name, description and code from one overlay on the Scripts page. Matching scripts are listed with line numbers and highlighted snippets, and each result opens the script editor in a new browser tab. Matching is a plain, literal substring search with an optional **Match case** toggle. Read-only: script code is read throttled, kept in memory only while the overlay is open, and nothing is stored or sent anywhere.
 - **Script Manager (Mass Script Management)** – Open one overlay that lists every script (metadata only — no script body is decoded) for fast, library-wide organization, with two tabs. **Categories**: filter live by name/description/ID and by Language, OS, Architecture, or Category; select scripts individually or with select-all; then **bulk add or remove a category** across the selection — additions are computed from each script's current categories so they're never overwritten, adding a category to an Uncategorized script replaces Uncategorized (as NinjaOne does), and a removal that would empty a script falls back to Uncategorized. An optional **Edit mode** enables inline renaming and description editing, with a confirmation guard that protects `ShadowGitSync:` markers. **Script Variables**: bulk add a new variable across every selected script, or update an existing one (matched by name) wherever it's already used — define it manually (type, default value, required flag, description) or **copy it from an existing variable on another script**, which pre-fills the same fields so it can still be tweaked before applying. Choose whether to also add it to scripts that don't have it yet or only update where it's already present, and a usage summary flags variable names that are reused across scripts with different types. Script names open in a new browser tab so the filter stays open in the original, and native scripts are automatically restricted to category-only changes.
 - **Bulk Script Upload** – Create many scripts at once from a folder or ZIP of script files (`.ps1`, `.sh`, `.bat`, `.cmd`, `.js`, `.vbs`, subfolders included). Choose (or create) the category for the whole upload first, then review the list: every script keeps its file name (extension optional) and gets its language from the file extension. Scripts that already exist in NinjaOne are skipped, never overwritten, and can be hidden from the list with a checkbox (on by default), and a same-day backup is required first like for other imports. Scripts are created one at a time, and when NinjaOne asks for MFA the upload pauses until you complete it and press **Resume**; the results can be exported as CSV. A menu sets the operating system of new `.sh` scripts (Linux by default, or Mac). An optional checkbox converts the line endings of `.sh` files to LF (a shell script with Windows line endings usually fails on Linux and macOS); the list warns when a selected `.sh` file has them, and nothing is changed unless you tick it.
+- **Gitea backup target** – Back up to a self-hosted Gitea server, next to GitHub, Azure DevOps and Bitbucket: pick it on the popup's **Backup** tab (one place for all four repository types, where the choice decides which fields you fill in), enter the server address, token, owner, repository, branch and an optional path prefix, and test the connection with a separate message for an invalid token, a missing scope, a missing repository or an unreachable server. SHADOW asks the browser for access to that one server only, writes the files in as few commits as possible (Gitea 1.20 and later: up to 100 files or about 2 MB per commit; older servers get one request per file), creates new files, updates changed files with their current version, skips unchanged files. While Gitea is the backup destination, **Compare with Gitea** (Scripts page) and **Compare Policies with Gitea** (Policies page) work like the Bitbucket versions: compare, push selected items to Gitea, and apply selected scripts back into NinjaOne.
 
 ### Template Library Sync
 - **Compare Templates** – Analyse your environment against the official NinjaOne Template Library, review the remediation list, and optionally apply or skip updates with confirmation prompts.
@@ -66,7 +65,7 @@ Or visit me in Discord! [https://discord.gg/nY2WUKWn6P](https://discord.gg/nY2WU
 ### Policy, Backup & Compliance Operations
 - **NinjaRemote Settings Audit (Device Search)** – Open the NinjaRemote Settings Audit overlay from Device Search, pick organizations (searchable, defaults to all), then choose which NinjaOne Remote settings to audit (Ask for confirmation, Confirmation timeout, Allow after timeout, Allow confirmation bypass, Require connection reason, Session timeout, On session close, Auto record, clipboard/wallpaper/keyboard options, …; new keys are picked up automatically and any key can be added by hand) and the rule each must meet. **Start Scan** shows every Windows workstation's effective value per setting and where it comes from (the device itself, its organization, or the tenant-wide default), highlighting violations; filter to rule violations and/or device overrides, export CSV or Markdown, and reset selected devices to organization defaults. Choose **Device types** (Windows workstations, servers or both) before scanning. Fix what the audit finds: **Apply Fix to Selected Devices** sets *On session close = Lock remote desktop* and/or *Require connection reason* on the selected devices (the complete advanced-settings block is saved with today's effective values, so nothing else changes, and the result is read back and verified); **Apply Fix to Organizations of Selected** does the same organization-wide (all device classes; organizations on the tenant default are skipped unless you opt in); **Reset Organizations of Selected to Tenant Default** undoes it. *Technician identifier format* is available as an audit setting.
 
-- **Backup Now** – Run a full backup from the System Dashboard that collects scripts, policies, and custom fields (each individually toggleable in the popup's **GitHub** tab), applies automatic path sanitisation, honours the “force local backup” setting, and pushes to hardened, rate-limited GitHub, Azure DevOps, or Bitbucket writes — whichever destination is selected via the **Backup destination** toggle; only one runs per backup, never more than one active at once. The progress card has a **Minimize** button that docks it as a small status pill next to the SHADOW flyout menu (bottom-left) so it doesn't sit blocking the corner of the screen for the whole backup; click the pill to expand it again. With **Diff backup** enabled on the Options tab it instead keeps a single fixed `current/` folder in the repository and commits only the files that were added or changed since the last backup (one commit per category or batch, nothing when nothing changed), so GitHub, Azure DevOps or Bitbucket keeps the version history. Whatever the mode, the backup is uploaded one category at a time (scripts, custom fields, policies, technician permissions, custom field values), so a very large tenant no longer runs the NinjaOne tab out of memory; that means one commit per category (several for a very large category, which is split into batches of at most about 32 million characters). Nothing is ever deleted: an item you remove in NinjaOne stays in `current/` as backup. The optional custom field values backup does not include WYSIWYG fields (their HTML values can be very large) or Secure fields; the WYSIWYG field names are listed in `excludedFields` in each file.
+- **Backup Now** – Run a full backup from the System Dashboard that collects scripts, policies, and custom fields (each individually toggleable in the popup's **Options** tab), applies automatic path sanitisation, honours the “force local backup” setting, and pushes to hardened, rate-limited GitHub, Azure DevOps, Bitbucket, or Gitea writes — whichever repository is ticked as the backup destination on the popup's **Backup** tab; only one runs per backup, never more than one active at once. The progress card has a **Minimize** button that docks it as a small status pill next to the SHADOW flyout menu (bottom-left) so it doesn't sit blocking the corner of the screen for the whole backup; click the pill to expand it again. With **Diff backup** enabled on the Options tab it instead keeps a single fixed `current/` folder in the repository and commits only the files that were added or changed since the last backup (one commit per category or batch, nothing when nothing changed), so GitHub, Azure DevOps or Bitbucket keeps the version history. Whatever the mode, the backup is uploaded one category at a time (scripts, custom fields, policies, technician permissions, custom field values), so a very large tenant no longer runs the NinjaOne tab out of memory; that means one commit per category (several for a very large category, which is split into batches of at most about 32 million characters). Nothing is ever deleted: an item you remove in NinjaOne stays in `current/` as backup. The optional custom field values backup does not include WYSIWYG fields (their HTML values can be very large) or Secure fields; the WYSIWYG field names are listed in `excludedFields` in each file.
 - **Auto Backup Scheduling** – When Auto backup is enabled, SHADOW checks backup age at extension startup and automatically runs a full backup once it exceeds the configurable max-age threshold, keeping backups fresh without manual effort or redundant runs.
 
 <img width="640" height="400" alt="shadowbackup" src="https://github.com/user-attachments/assets/4537e643-213e-46d2-a67b-6fe899ab46c0" />
@@ -118,7 +117,7 @@ Or visit me in Discord! [https://discord.gg/nY2WUKWn6P](https://discord.gg/nY2WU
 
 | NinjaOne area | Buttons added by SHADOW | What they do |
 | --- | --- | --- |
-| **System Dashboard ▸ Overview** | Backup Now | Trigger a full backup of scripts, policies and custom fields to whichever destination is selected in the popup — GitHub, Azure DevOps, or Bitbucket, never more than one — or force a local ZIP download when configured, with automatic sanitization and hardened, rate-limited writes. |
+| **System Dashboard ▸ Overview** | Backup Now | Trigger a full backup of scripts, policies and custom fields to whichever destination is selected in the popup — GitHub, Azure DevOps, Bitbucket, or Gitea, never more than one — or force a local ZIP download when configured, with automatic sanitization and hardened, rate-limited writes. |
 | **Administration ▸ Library ▸ Template Library (Scripting & Automation)** | Compare Templates · Export Template Library · Import from Public GitHub · Import from Private GitHub | Check your tenant against the official Template Library, run **Import from Public GitHub** (ShadowGitSync) to update scripts straight from a raw GitHub URL stored in their description — with a preview diff and a back up / skip / cancel choice before any change is written — or use **Import from Private GitHub** to browse and bulk-import scripts from your token-authenticated private repository. |
 | **Administration ▸ Library ▸ Automation** | Download Scripts · Download Scripts (JSON) · Import Scripts from JSON · Compare with GitHub · Compare with Azure DevOps · Script Usage · Script Manager · Script Search · Bulk Script Upload | Export scripts as PowerShell or JSON archives, import JSON exports back into NinjaOne, launch the GitHub or Azure DevOps diff viewer to audit live vs. version-controlled code (both can apply selected changes back into NinjaOne), open **Script Usage** — one overlay (replacing the former Used and Unused Scripts buttons) that reviews where scripts are used and which are unused across policies, scheduled tasks, and system tray configurations — or open **Script Manager** for Mass Script Management: list every script, filter by name/description/ID, Language, OS, Architecture, or Category, with a **Categories** tab (bulk add/remove categories, plus optional inline rename and description editing) and a **Script Variables** tab (bulk add/update a script variable by name across selected scripts, with a usage summary that flags naming conflicts). |
 | **Administration ▸ Devices ▸ Device Custom Fields** | Export · Import · Custom Field Manager | Save device custom field definitions to JSON or restore them from a backup, or open **Custom Field Manager** to review and bulk-edit field permissions (Technician/Script/API) plus description, footer, and tooltip text. |
@@ -169,7 +168,7 @@ Or visit me in Discord! [https://discord.gg/nY2WUKWn6P](https://discord.gg/nY2WU
 
 #### **Step 3: Enter Your GitHub Details in SHADOW**
 
-1. Click the SHADOW extension icon in your browser toolbar.
+1. Click the SHADOW extension icon in your browser toolbar and open the **Backup** tab (the repository type is GitHub by default).
 2. Fill in:
     - **GitHub token**
     - Repository (e.g., `username/ninjaone-scripts`)
@@ -209,7 +208,7 @@ Already have an organization, project and Git repository you want to use? Note t
 
 #### **Step 3: Enter Your Azure DevOps Details in SHADOW**
 
-1. Click the SHADOW extension icon in your browser toolbar, and switch to the **Azure DevOps** tab.
+1. Click the SHADOW extension icon in your browser toolbar, switch to the **Backup** tab and choose **Azure DevOps** as the repository type.
 2. Fill in:
     - **Personal Access Token**
     - Organization (e.g., `myorg`)
@@ -218,7 +217,7 @@ Already have an organization, project and Git repository you want to use? Note t
     - Branch (e.g., `main`)
     - (Optional) Folder to compare, e.g. `MSPNXT/Test` (subfolders are included)
 3. Click **Test Connection** and review the success banner, then choose **Save Settings** to persist your preferences.
-4. If you also want Azure DevOps to be the target for **Backup Now** / **Auto backup** (instead of GitHub), switch to the **Options** tab (the first tab in the popup) and set **Backup destination** to Azure DevOps — the two destinations are mutually exclusive, so only one is ever the active backup target. **Compare with Azure DevOps** and **Compare Policies with Azure DevOps** work independently of this choice either way.
+4. If you also want Azure DevOps to be the target for **Backup Now** / **Auto backup** (instead of GitHub), tick **Use this repository for Backup Now and Auto backup** at the top of the **Backup** tab — the destinations are mutually exclusive, so only one is ever the active backup target. **Compare with Azure DevOps** and **Compare Policies with Azure DevOps** work independently of this choice either way.
 
 ### 4. Connect SHADOW to Your Bitbucket Repository (optional, extra sync target)
 
@@ -241,7 +240,7 @@ Bitbucket runs alongside GitHub and Azure DevOps, not instead of them — connec
 
 #### **Step 3: Enter Your Bitbucket Details in SHADOW**
 
-1. Click the SHADOW extension icon in your browser toolbar, and switch to the **Bitbucket** tab.
+1. Click the SHADOW extension icon in your browser toolbar, switch to the **Backup** tab and choose **Bitbucket** as the repository type.
 2. Fill in:
     - **Access Token**
     - Workspace (the first segment of your repo's URL: `bitbucket.org/<workspace>/<repo>`)
@@ -249,13 +248,22 @@ Bitbucket runs alongside GitHub and Azure DevOps, not instead of them — connec
     - Branch (e.g., `main`)
     - (Optional) Folder to compare, e.g. `MSPNXT/Test` (subfolders are included)
 3. Click **Test Connection** and review the success banner, then choose **Save Settings** to persist your preferences.
-4. If you want Bitbucket to be the target for **Backup Now** / **Auto backup**, switch to the **Options** tab and set **Backup destination** to Bitbucket — GitHub, Azure DevOps, and Bitbucket are mutually exclusive as backup targets, so only one is ever active.
+4. If you want Bitbucket to be the target for **Backup Now** / **Auto backup**, tick **Use this repository for Backup Now and Auto backup** on the **Backup** tab — GitHub, Azure DevOps, Bitbucket, and Gitea are mutually exclusive as backup targets, so only one is ever active.
+
+### 5. Connect SHADOW to Your Gitea Server (optional, extra backup target)
+
+Gitea runs alongside the other repositories, not instead of them. Skip this section unless you want backups on your own Gitea server.
+
+1. In Gitea, create a repository (initialise it with a README so the `main` branch exists) and a personal access token under **Settings ▸ Applications** with read and write access to repositories.
+2. Click the SHADOW extension icon, switch to the **Backup** tab and choose **Gitea** as the repository type.
+3. Fill in the server address, token, owner, repository, branch and (optional) path prefix, then click **Test Connection**. The browser asks permission to reach that one server; allow it.
+4. Click **Save Settings**, and tick **Use this repository for Backup Now and Auto backup** to make Gitea the backup destination.
 
 ## Extension Popup Settings
 
 The popup opens on the **Options** tab by default. It holds everything that
-isn't specific to one repository connection — backup destination and
-contents, the script editor position, every button-visibility toggle, and
+isn't specific to one repository connection — what a backup
+contains, the script editor position, every button-visibility toggle, and
 debug logging — so it's the one tab you'll return to most often, and it
 saves each setting immediately rather than behind a "Save Settings" button.
 
@@ -263,9 +271,9 @@ saves each setting immediately rather than behind a "Save Settings" button.
 
 | Control | Purpose |
 | --- | --- |
-| **Backup destination (GitHub / Azure DevOps / Bitbucket)** | Chooses which one **Backup Now** / **Auto backup** pushes to — only one is ever active at a time. Defaults to GitHub. Compare with GitHub / Compare with Azure DevOps are unaffected by this setting (there's no Compare with Bitbucket yet). |
+| **Backup destination** | Shown here for reference only: the repository that **Backup Now** / **Auto backup** push to is chosen on the **Backup** tab. |
 | **Backup Now includes** (Scripts / Custom fields / Policies / Technician permissions audit / Custom field values — opt-in) | Unchecking a category leaves it out of both the local ZIP and the GitHub/Azure DevOps upload the next time Backup Now (or Auto backup) runs. The first four default to checked; Custom field values is off by default. Custom field values leaves out Secure fields and WYSIWYG fields (HTML values can be very large and one file per scope cannot be split over several pushes); the WYSIWYG field names are listed in `excludedFields` in each file. |
-| **Force local backup (skip remote upload)** | Overrides uploads and always downloads a ZIP to your machine — ideal for air-gapped backups — instead of uploading to the backup destination above. |
+| **Force local backup (skip remote upload)** | Overrides uploads and always downloads a ZIP to your machine — ideal for air-gapped backups — instead of uploading to the backup destination (Backup tab). |
 | **Auto backup** | Runs full backup automatically on extension startup when backup age exceeds the threshold below. |
 | **Auto backup max age (days)** | Maximum allowed backup age before startup auto-backup is triggered. |
 | **Scan limits** (Requests at the same time / Minimum pause between requests) | How hard reports and scans that read many items (one request per organization, script or device) may press on NinjaOne: 1-8 requests at once (default 4) and 0-2000 ms between requests (default 150). Used by Organization Credentials, Custom Field Values, Custom Field Usage, Policy Overrides, Script Usage and the Policy Assignment Overview. Lower it if NinjaOne is slow or shows rate-limit errors. |
@@ -275,10 +283,14 @@ saves each setting immediately rather than behind a "Save Settings" button.
 | **Last backup log** | Shows the log of the last backup (progress, current phase, and the memory use of the NinjaOne tab every 5 seconds), with Refresh, Copy and Clear. Recorded for every backup, also with debug logging off, and kept in the extension, so it is still there after the NinjaOne tab crashed. |
 
 Every control on this tab saves immediately on change — there's no "Save
-Settings" button here, and none of them require a GitHub, Azure DevOps, or
-Bitbucket connection to already be configured.
+Settings" button here, and none of them require a GitHub, Azure DevOps,
+Bitbucket, or Gitea connection to already be configured.
 
-### GitHub tab
+### Backup tab
+
+One tab for all backup repositories. Choose the **repository type** (GitHub, Azure DevOps, Bitbucket or Gitea) and the fields of that repository appear. Every repository keeps its own settings and token, so Compare and Import keep working with each one you have configured. Tick **Use this repository for Backup Now and Auto backup** to make the shown repository the backup destination; only one is active at a time, and it is saved immediately.
+
+#### GitHub
 
 | Control | Purpose |
 | --- | --- |
@@ -291,7 +303,7 @@ Bitbucket connection to already be configured.
 | **Save Settings** | Validates and sanitizes GitHub fields before persisting preferences for future sessions. |
 | **Clear Credentials** | After a confirmation, removes the saved (encrypted) token. Repository, branch and path stay, so only a new token has to be entered. |
 
-### Azure DevOps tab
+#### Azure DevOps
 
 | Control | Purpose |
 | --- | --- |
@@ -305,7 +317,7 @@ Bitbucket connection to already be configured.
 | **Save Settings** | Persists the Azure DevOps connection details for future sessions. |
 | **Clear Credentials** | After a confirmation, removes the saved (encrypted) token. The other connection details stay. |
 
-### Bitbucket tab
+#### Bitbucket
 
 | Control | Purpose |
 | --- | --- |
@@ -318,15 +330,30 @@ Bitbucket connection to already be configured.
 | **Save Settings** | Persists the Bitbucket connection details for future sessions. |
 | **Clear Credentials** | After a confirmation, removes the saved (encrypted) token. The other connection details stay. |
 
+#### Gitea
+
+A self-hosted Gitea server, for example on your own network. SHADOW reads and writes through Gitea's REST API from the extension's background; **Backup Now**, **Auto backup**, the Template Library export, **Compare with Gitea** (Scripts page) and **Compare Policies with Gitea** (Policies page) work. The two compare buttons are shown while Gitea is the backup destination, like the ones of the other repositories. To keep a comparison fast on a repository with many files, SHADOW reads the branch as one archive download (and, if the server does not allow that, reads each distinct file once).
+
+| Control | Purpose |
+| --- | --- |
+| **Server address** | For example `https://gitea.example.com`, or `http://gitea.local:3000` on a local network. Saving or testing asks the browser for permission to reach **this server only** (an optional host permission); if you revoke it later, SHADOW says so and asks again on the next save. Use HTTPS for any server that is not on a local network. |
+| **Personal access token** | Stored encrypted with AES-GCM, the same way the other tokens are, and only sent to the server address above. A password field with a Show/Hide button. Create it in Gitea under **Settings ▸ Applications** with read and write access to repositories. |
+| **Owner** / **Repository** | The account or organization and the repository name (letters, digits, dot, dash and underscore). |
+| **Branch** | Defaults to `main`. The branch has to exist (an initialised repository). |
+| **Path prefix (optional)** | A folder in the repository, for example `shadow`. Backups and the files read back for import live below it. |
+| **Test Connection** | Checks the token (`/user`) and the repository (`/repos/{owner}/{repo}`), with a separate message for an invalid token (401), a missing scope (403), a repository that is not found (404) and a server that cannot be reached. |
+| **Save Settings** | Validates the fields, asks for the server permission and stores the settings. |
+| **Clear Credentials** | After a confirmation, removes the saved (encrypted) token. The other details stay. |
+
 ### Private GitHub tab
 
 Import-only — used solely by **Import from Private GitHub** on the Template
 Library page (browsing and importing scripts into NinjaOne). Never used for
-backups or comparisons, and stored separately from the GitHub tab's token.
+backups or comparisons, and stored separately from the GitHub token on the Backup tab.
 
 | Control | Purpose |
 | --- | --- |
-| **GitHub Token** | Stored encrypted with AES-GCM, separately from the GitHub tab's token. |
+| **GitHub Token** | Stored encrypted with AES-GCM, separately from the GitHub token on the Backup tab. |
 | **Repository** | Accepts `owner/repo` or a full HTTPS URL for the private repository to import from. |
 | **Branch** | Defaults to `main`, but can target any branch that contains your automation assets. |
 | **Folder to import from (optional)** | A folder, or a path like `MSPNXT/Test`; scripts in its subfolders are included (leave blank for the whole repository). |
@@ -363,7 +390,7 @@ SHADOW is often reviewed by a security team before it is approved. In short:
 - **No data goes to the publisher or to third parties.** There is no analytics, telemetry or advertising code and no server operated by Advance Your IT. Traffic goes only to the NinjaOne instance you are logged in to and, if you configure it, one backup repository (GitHub, Azure DevOps or Bitbucket Cloud).
 - **NinjaOne data is not cached in the browser.** Only settings, encrypted repository tokens and a short backup progress log are stored locally. Files are written to disk only when you explicitly export or download something, for example a local backup.
 - **No remote code.** All JavaScript ships inside the extension package.
-- **SHADOW never deletes anything in NinjaOne** and does not request access to all websites, history or cookies.
+- **SHADOW never deletes anything in NinjaOne** and does not request access to all websites, history or cookies. The only optional access is to the one Gitea server you name, asked for by the browser when you save or test its settings; you can refuse or revoke it.
 
 The full answers, including a permissions table, storage details, how tokens are protected and how to verify this yourself, are in the [Security and Privacy FAQ](https://shadow.advanceyourit.nl/security.html) and in the [Privacy Policy](PRIVACY.md).
 
@@ -371,7 +398,7 @@ The full answers, including a permissions table, storage details, how tokens are
 
 ## Security
 
-- GitHub tokens, the Azure DevOps PAT, and the Bitbucket access token are AES-GCM encrypted in the extension's local storage rather than kept as plaintext, each under its own storage key, and are only ever decrypted inside the background service worker — the NinjaOne page, its own scripts, and SHADOW's page-side modules never see the token value itself. (As with any browser extension, this protects against casual inspection, not against something that already has the same level of access as the extension itself — there's no OS keychain available to extensions to go further than that.)
+- GitHub tokens, the Azure DevOps PAT, the Bitbucket access token, and the Gitea token are AES-GCM encrypted in the extension's local storage rather than kept as plaintext, each under its own storage key, and are only ever decrypted inside the background service worker — the NinjaOne page, its own scripts, and SHADOW's page-side modules never see the token value itself. (As with any browser extension, this protects against casual inspection, not against something that already has the same level of access as the extension itself — there's no OS keychain available to extensions to go further than that.)
 - Messages that reach the GitHub/token-handling background code are authenticated with a per-page-load token embedded only in SHADOW's own injected script, so a forged message from any other script running on the page is rejected before it can reach the background service worker.
 - Strict permissions and hardened content security policy by default.
 - All user inputs—including repository names, folder selections, and file paths—are sanitized before any GitHub call is attempted.
